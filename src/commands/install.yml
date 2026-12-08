@@ -1,5 +1,7 @@
 description: |
   Install specified version of terraform.
+  The download is verified against HashiCorp's GPG-signed SHA256SUMS, so gpg must be available on the executor
+  unless verify_signature is set to false.
 
 parameters:
   terraform_version:
@@ -9,8 +11,8 @@ parameters:
       * latest: most recent version
       * full version number (1.2.3): a specific version
       * anything else (1.2, 1): the most recent stable version which matches this prefix.
-      Defaults to latest.
-    default: "latest"
+      Defaults to 1.17.3.
+    default: "1.17.3"
   os:
     type: enum
     description: "Specify the operating system version to install. Must be one of these values: linux, darwin"
@@ -21,6 +23,14 @@ parameters:
     description: "Specify the platform architecture to install. Must be one of these values: amd64, arm64"
     default: "amd64"
     enum: ["amd64", "arm64"]
+  verify_signature:
+    type: boolean
+    description: |
+      Verify that the release's SHA256SUMS file is signed by HashiCorp's release key before trusting it. Requires gpg.
+      Disabling this is NOT recommended: the SHA256 checksum is still checked, but the checksum file is downloaded
+      from the same place as the binary, so anyone able to tamper with the binary can also replace the checksum.
+      Only set this to false if gpg cannot be installed on the executor.
+    default: true
   timeout:
     description: Configure a custom timeout limit
     type: string
@@ -34,4 +44,5 @@ steps:
         TF_PARAM_VERSION: <<parameters.terraform_version>>
         TF_PARAM_OS: <<parameters.os>>
         TF_PARAM_ARCH: <<parameters.arch>>
+        TF_PARAM_VERIFY_SIGNATURE: <<parameters.verify_signature>>
       command: <<include(scripts/install.sh)>>

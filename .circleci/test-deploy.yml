@@ -48,6 +48,63 @@ jobs:
     steps:
       - terraform/install:
           terraform_version: "1.15.5"
+  validate-terraform-install-rejects-tampered-release:
+    machine:
+      image: ubuntu-2004:2024.05.1
+    steps:
+      - checkout
+      - run:
+          name: Serve a tampered zip with a matching SHA256SUMS
+          command: |
+            mkdir -p /tmp/tamper
+            cat > /tmp/tamper/wget \<<'EOF'
+            #!/bin/bash
+            /usr/bin/wget "$@" || exit
+            f=$(basename "${!#}")
+            case $f in
+              *.zip) echo tampered >> "$f" ;;
+              *_SHA256SUMS) sha256sum -- *.zip > "$f" ;;
+            esac
+            EOF
+            chmod +x /tmp/tamper/wget
+      - run:
+          name: Install fails on signature verification
+          command: |
+            export TF_PARAM_VERSION=1.17.3 TF_PARAM_OS=linux TF_PARAM_ARCH=amd64 TF_PARAM_VERIFY_SIGNATURE=1
+            if output=$(PATH="/tmp/tamper:$PATH" bash src/scripts/install.sh 2>&1); then
+              echo "$output"
+              echo "Expected install to fail"
+              exit 1
+            fi
+            echo "$output"
+            grep -q "SHA256SUMS is not signed by HashiCorp key" \<<<"$output"
+  validate-terraform-install-without-gpg:
+    machine:
+      image: ubuntu-2004:2024.05.1
+    steps:
+      - checkout
+      - run:
+          name: Remove gpg
+          command: |
+            sudo mv "$(command -v gpg)" /usr/local/gpg.hidden
+            ! command -v gpg
+      - run:
+          name: Install fails when gpg is missing and verification is enabled
+          command: |
+            export TF_PARAM_VERSION=1.17.3 TF_PARAM_OS=linux TF_PARAM_ARCH=amd64 TF_PARAM_VERIFY_SIGNATURE=1
+            if output=$(bash src/scripts/install.sh 2>&1); then
+              echo "$output"
+              echo "Expected install to fail"
+              exit 1
+            fi
+            echo "$output"
+            grep -q "gpg is required" \<<<"$output"
+            rm -rf /tmp/terraform-install
+      - terraform/install:
+          verify_signature: false
+      - run:
+          name: Terraform installed without signature verification
+          command: terraform version | grep -F "Terraform v1.17.3"
 workflows:
   test-deploy:
     jobs:
@@ -62,6 +119,10 @@ workflows:
       - validate-terraform-install:
           filters: *filters
       - validate-terraform-install-old:
+          filters: *filters
+      - validate-terraform-install-rejects-tampered-release:
+          filters: *filters
+      - validate-terraform-install-without-gpg:
           filters: *filters
       - terraform/init:
           context: CPE_ORBS_AWS
@@ -136,6 +197,10 @@ workflows:
             - Plan destroy
             - terraform/destroy
             - test-absolute-path
+            - validate-terraform-install
+            - validate-terraform-install-old
+            - validate-terraform-install-rejects-tampered-release
+            - validate-terraform-install-without-gpg
           context: orb-publisher
           github-token: GHI_TOKEN
           filters:
