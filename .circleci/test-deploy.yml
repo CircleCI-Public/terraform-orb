@@ -70,7 +70,7 @@ jobs:
       - run:
           name: Install fails on signature verification
           command: |
-            export TF_PARAM_VERSION=1.17.3 TF_PARAM_OS=linux TF_PARAM_ARCH=amd64 TF_PARAM_VERIFY_SIGNATURE=true
+            export TF_PARAM_VERSION=1.17.3 TF_PARAM_OS=linux TF_PARAM_ARCH=amd64 TF_PARAM_VERIFY_SIGNATURE=1
             if output=$(PATH="/tmp/tamper:$PATH" bash src/scripts/install.sh 2>&1); then
               echo "$output"
               echo "Expected install to fail"
@@ -91,7 +91,7 @@ jobs:
       - run:
           name: Install fails when gpg is missing and verification is enabled
           command: |
-            export TF_PARAM_VERSION=1.17.3 TF_PARAM_OS=linux TF_PARAM_ARCH=amd64 TF_PARAM_VERIFY_SIGNATURE=true
+            export TF_PARAM_VERSION=1.17.3 TF_PARAM_OS=linux TF_PARAM_ARCH=amd64 TF_PARAM_VERIFY_SIGNATURE=1
             if output=$(bash src/scripts/install.sh 2>&1); then
               echo "$output"
               echo "Expected install to fail"

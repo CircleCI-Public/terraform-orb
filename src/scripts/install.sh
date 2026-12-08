@@ -138,7 +138,7 @@ download_version() {
 
 verify_signature() {
 	version=$1
-	if [[ $TF_PARAM_VERIFY_SIGNATURE == false ]]; then
+	if [[ $TF_PARAM_VERIFY_SIGNATURE == 0 ]]; then
 		echo "WARNING: Skipping SHA256SUMS signature verification. This is not recommended."
 		return
 	fi
