@@ -58,7 +58,7 @@ parameters:
   tag:
     description: "Specify the Terraform Docker image tag for the executor"
     type: "string"
-    default: "1.0.0" # update commands/install when updating this
+    default: "1.17.3" # update commands/install when updating this
   out:
     type: string
     description: The file path to save your terraform plan to. Set this to "" if you are using terraform cloud.

@@ -7,9 +7,9 @@ resource_class: << parameters.resource_class >>
 
 parameters:
   tag:
-    description: "Specify the Terraform Docker image tag for the executor. Default to latest."
+    description: "Specify the Terraform Docker image tag for the executor. Defaults to 1.17.3."
     type: "string"
-    default: "latest" # update commands/install when updating this
+    default: "1.17.3" # update commands/install when updating this
 
   resource_class:
     description: "Specify the resource class for Docker Executor"

@@ -1,5 +1,6 @@
 description: |
   Install specified version of terraform.
+  The download is verified against HashiCorp's GPG-signed SHA256SUMS, so gpg must be available on the executor.
 
 parameters:
   terraform_version:
@@ -9,8 +10,8 @@ parameters:
       * latest: most recent version
       * full version number (1.2.3): a specific version
       * anything else (1.2, 1): the most recent stable version which matches this prefix.
-      Defaults to latest.
-    default: "latest"
+      Defaults to 1.17.3.
+    default: "1.17.3"
   os:
     type: enum
     description: "Specify the operating system version to install. Must be one of these values: linux, darwin"
