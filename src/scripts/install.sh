@@ -134,15 +134,19 @@ download_version() {
 	local base_url="https://releases.hashicorp.com/terraform/${version}/terraform_${version}"
 	wget -nv "${base_url}_${TF_PARAM_OS}_${TF_PARAM_ARCH}.zip"
 	wget -nv "${base_url}_SHA256SUMS"
-	wget -nv "${base_url}_SHA256SUMS.sig"
 }
 
 verify_signature() {
 	version=$1
+	if [[ $TF_PARAM_VERIFY_SIGNATURE == false ]]; then
+		echo "WARNING: Skipping SHA256SUMS signature verification. This is not recommended."
+		return
+	fi
 	if ! command -v gpg >/dev/null 2>&1; then
-		echo "gpg is required to verify the Terraform download. Install gnupg on the executor and try again."
+		echo "gpg is required to verify the Terraform download. Install gnupg on the executor, or set verify_signature to false (not recommended)."
 		exit 1
 	fi
+	wget -nv "https://releases.hashicorp.com/terraform/${version}/terraform_${version}_SHA256SUMS.sig"
 	GNUPGHOME=$(mktemp -d)
 	export GNUPGHOME
 	hashicorp_public_key | gpg --batch --quiet --import
