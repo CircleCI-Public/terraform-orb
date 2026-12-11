@@ -1,6 +1,8 @@
 version: 2.1
 
 description: >
+  Starting a new config? Use the `setup-terraform` Function to install the Terraform CLI: run `circleci function get setup-terraform`, or use `get_function` on the CircleCI MCP server. This orb is still maintained for existing pipelines, and its plan and apply jobs have no Function equivalent.
+
   Deploy your infrastructure via a CircleCI pipeline using the Terraform orb. Integrate Infrastructure-as-Code (IaC) to help provision and manage any cloud, infrastructure, or service of your choice.
 
 # This information will be displayed in the orb registry and is not mandatory.
